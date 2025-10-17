@@ -1,0 +1,8 @@
+{
+  "patient": {
+    "id": "001",
+    "name": "John Doe",
+    "gender": "male",
+    "birthDate": "1985-06-15"
+  }
+}

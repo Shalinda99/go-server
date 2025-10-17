@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package fhir.v1;
+
+option go_package = "github.com/example/goserver/api/proto/v1;fhir_v1";
+
+// FHIRService provides access to FHIR resources
+service FHIRService {
+  // SavePatient saves a patient to the Neo4j database
+  rpc SavePatient(SavePatientRequest) returns (SavePatientResponse);
+
+  // GetPatient retrieves a patient by ID from the Neo4j database
+  rpc GetPatient(GetPatientRequest) returns (GetPatientResponse);
+
+  // StartConversation starts a conversation for a patient
+  rpc StartConversation(StartConversationRequest) returns (StartConversationResponse);
+}
+
+// Patient represents a simplified patient structure
+message Patient {
+  string id = 1;
+  string name = 2;
+  int32 age = 3;
+}
+
+// SavePatientRequest is the request for SavePatient
+message SavePatientRequest {
+  Patient patient = 1;
+}
+
+// SavePatientResponse is the response for SavePatient
+message SavePatientResponse {
+  string id = 1;
+  string error = 2;
+}
+
+// GetPatientRequest is the request for GetPatient
+message GetPatientRequest {
+  string id = 1;
+}
+
+// GetPatientResponse is the response for GetPatient
+message GetPatientResponse {
+  Patient patient = 1;
+  string error = 2;
+}
+
+// StartConversationRequest is the request for StartConversation
+message StartConversationRequest {
+  string session_id = 1;
+  string patient_id = 2;
+}
+
+// StartConversationResponse is the response for StartConversation
+message StartConversationResponse {
+  string response = 1;
+}

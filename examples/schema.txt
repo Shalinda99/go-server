@@ -1,0 +1,859 @@
+```json
+{
+  CarePlan: {
+    count: 185,
+    labels: [],
+    properties: {
+      status: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      period_start: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      period_end: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      SUBJECT: {
+        count: 0,
+        direction: "out",
+        labels: ["Patient"],
+        properties: {}
+      },
+      HAS_ACTIVITY: {
+        count: 0,
+        direction: "out",
+        labels: ["Activity"],
+        properties: {}
+      },
+      ADDRESSES: {
+        count: 0,
+        direction: "out",
+        labels: ["Condition"],
+        properties: {}
+      },
+      CONTEXT: {
+        count: 0,
+        direction: "out",
+        labels: ["Encounter"],
+        properties: {}
+      },
+      HAS_CATEGORY: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {}
+      }
+    }
+  },
+  Condition: {
+    count: 358,
+    labels: [],
+    properties: {
+      id: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      onsetDateTime: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      clinicalStatus: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      abatementDateTime: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      verificationStatus: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      SUBJECT: {
+        count: 0,
+        direction: "out",
+        labels: ["Patient"],
+        properties: {}
+      },
+      IS_CODED_AS: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      },
+      REASON_FOR: {
+        count: 93,
+        direction: "in",
+        labels: ["Procedure", "MedicationRequest"],
+        properties: {}
+      },
+      ADDRESSES: {
+        count: 126,
+        direction: "in",
+        labels: ["CarePlan"],
+        properties: {}
+      },
+      CONTEXT: {
+        count: 0,
+        direction: "out",
+        labels: ["Encounter"],
+        properties: {}
+      }
+    }
+  },
+  SUBJECT: {
+    count: 5273,
+    properties: {},
+    type: "relationship"
+  },
+  MedicationRequest: {
+    count: 221,
+    labels: [],
+    properties: {
+      dateWritten: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      status: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      PATIENT: {
+        count: 0,
+        direction: "out",
+        labels: ["Patient"],
+        properties: {}
+      },
+      REQUESTS_MEDICATION: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {}
+      },
+      REASON_FOR: {
+        count: 0,
+        direction: "out",
+        labels: ["Condition"],
+        properties: {}
+      },
+      CONTEXT: {
+        count: 0,
+        direction: "out",
+        labels: ["Encounter"],
+        properties: {}
+      },
+      HAS_STAGE: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {}
+      }
+    }
+  },
+  IS_CODED_AS: {
+    count: 6566,
+    properties: {
+      text: {
+        indexed: false,
+        type: "STRING",
+        existence: false,
+        array: false
+      }
+    },
+    type: "relationship"
+  },
+  Procedure: {
+    count: 533,
+    labels: [],
+    properties: {
+      status: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      performedDateTime: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      SUBJECT: {
+        count: 0,
+        direction: "out",
+        labels: ["Patient"],
+        properties: {}
+      },
+      IS_CODED_AS: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      },
+      ENCOUNTER: {
+        count: 0,
+        direction: "out",
+        labels: ["Encounter"],
+        properties: {}
+      },
+      REASON_FOR: {
+        count: 0,
+        direction: "out",
+        labels: ["Condition"],
+        properties: {}
+      }
+    }
+  },
+  HAS_COMPONENT: {
+    count: 1026,
+    properties: {},
+    type: "relationship"
+  },
+  Performer: {
+    count: 1,
+    labels: [],
+    properties: {
+      display: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      PERFORMED_BY: {
+        count: 239,
+        direction: "in",
+        labels: ["DiagnosticReport"],
+        properties: {}
+      }
+    }
+  },
+  DiagnosticReport: {
+    count: 239,
+    labels: [],
+    properties: {
+      id: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      effectiveDateTime: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      status: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      issued: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      SUBJECT: {
+        count: 0,
+        direction: "out",
+        labels: ["Patient"],
+        properties: {}
+      },
+      PERFORMED_BY: {
+        count: 0,
+        direction: "out",
+        labels: ["Performer"],
+        properties: {}
+      },
+      IS_CODED_AS: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      },
+      ENCOUNTER: {
+        count: 0,
+        direction: "out",
+        labels: ["Encounter"],
+        properties: {}
+      },
+      HAS_RESULT: {
+        count: 0,
+        direction: "out",
+        labels: ["Observation"],
+        properties: {}
+      }
+    }
+  },
+  HAS_TYPE: {
+    count: 1044,
+    properties: {
+      text: {
+        indexed: false,
+        type: "STRING",
+        existence: false,
+        array: false
+      }
+    },
+    type: "relationship"
+  },
+  PERFORMED_BY: {
+    count: 239,
+    properties: {},
+    type: "relationship"
+  },
+  ENCOUNTER: {
+    count: 5519,
+    properties: {},
+    type: "relationship"
+  },
+  Encounter: {
+    count: 1044,
+    labels: [],
+    properties: {
+      id: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      status: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      period_start: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      class_code: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      period_end: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      ENCOUNTER: {
+        count: 1338,
+        direction: "in",
+        labels: ["Observation", "Immunization", "Procedure", "DiagnosticReport"],
+        properties: {}
+      },
+      CONTEXT: {
+        count: 358,
+        direction: "in",
+        labels: ["Condition", "CarePlan", "MedicationRequest"],
+        properties: {}
+      },
+      HAS_ENCOUNTER: {
+        count: 1044,
+        direction: "in",
+        labels: ["Patient"],
+        properties: {}
+      },
+      HAS_TYPE: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      }
+    }
+  },
+  HAS_ACTIVITY: {
+    count: 401,
+    properties: {},
+    type: "relationship"
+  },
+  CONTEXT: {
+    count: 764,
+    properties: {},
+    type: "relationship"
+  },
+  HAS_VACCINE_CODE: {
+    count: 789,
+    properties: {},
+    type: "relationship"
+  },
+  HAS_ENCOUNTER: {
+    count: 1044,
+    properties: {},
+    type: "relationship"
+  },
+  PATIENT: {
+    count: 1061,
+    properties: {},
+    type: "relationship"
+  },
+  Coding: {
+    count: 278,
+    labels: [],
+    properties: {
+      system: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      display: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      code: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      REQUESTS_MEDICATION: {
+        count: 221,
+        direction: "in",
+        labels: ["MedicationRequest"],
+        properties: {}
+      },
+      IS_CODED_AS: {
+        count: 358,
+        direction: "in",
+        labels: ["Condition", "Observation", "Procedure", "DiagnosticReport", "AllergyIntolerance", "Activity"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      },
+      HAS_VACCINE_CODE: {
+        count: 789,
+        direction: "in",
+        labels: ["Immunization"],
+        properties: {}
+      },
+      HAS_CATEGORY: {
+        count: 185,
+        direction: "in",
+        labels: ["CarePlan"],
+        properties: {}
+      },
+      HAS_STAGE: {
+        count: 221,
+        direction: "in",
+        labels: ["MedicationRequest"],
+        properties: {}
+      },
+      HAS_TYPE: {
+        count: 1044,
+        direction: "in",
+        labels: ["Encounter"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      }
+    }
+  },
+  REQUESTS_MEDICATION: {
+    count: 221,
+    properties: {},
+    type: "relationship"
+  },
+  AllergyIntolerance: {
+    count: 51,
+    labels: [],
+    properties: {
+      criticality: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      category: {
+        unique: false,
+        indexed: false,
+        type: "LIST",
+        existence: false
+      },
+      clinicalStatus: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      type: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      assertedDate: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      PATIENT: {
+        count: 0,
+        direction: "out",
+        labels: ["Patient"],
+        properties: {}
+      },
+      IS_CODED_AS: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      }
+    }
+  },
+  Observation: {
+    count: 4984,
+    labels: [],
+    properties: {
+      valueQuantity_unit: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      id: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      valueQuantity_code: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      effectiveDateTime: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      status: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      valueQuantity_value: {
+        unique: false,
+        indexed: false,
+        type: "FLOAT",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      SUBJECT: {
+        count: 0,
+        direction: "out",
+        labels: ["Patient"],
+        properties: {}
+      },
+      IS_CODED_AS: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      },
+      ENCOUNTER: {
+        count: 0,
+        direction: "out",
+        labels: ["Encounter"],
+        properties: {}
+      },
+      HAS_COMPONENT: {
+        count: 0,
+        direction: "out",
+        labels: ["Observation", "Observation"],
+        properties: {}
+      },
+      HAS_RESULT: {
+        count: 1442,
+        direction: "in",
+        labels: ["DiagnosticReport"],
+        properties: {}
+      }
+    }
+  },
+  Immunization: {
+    count: 789,
+    labels: [],
+    properties: {
+      status: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      wasNotGiven: {
+        unique: false,
+        indexed: false,
+        type: "BOOLEAN",
+        existence: false
+      },
+      primarySource: {
+        unique: false,
+        indexed: false,
+        type: "BOOLEAN",
+        existence: false
+      },
+      date: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      PATIENT: {
+        count: 0,
+        direction: "out",
+        labels: ["Patient"],
+        properties: {}
+      },
+      ENCOUNTER: {
+        count: 0,
+        direction: "out",
+        labels: ["Encounter"],
+        properties: {}
+      },
+      HAS_VACCINE_CODE: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {}
+      }
+    }
+  },
+  HAS_RESULT: {
+    count: 1442,
+    properties: {},
+    type: "relationship"
+  },
+  Activity: {
+    count: 401,
+    labels: [],
+    properties: {
+      status: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      IS_CODED_AS: {
+        count: 0,
+        direction: "out",
+        labels: ["Coding"],
+        properties: {
+          text: {
+            indexed: false,
+            type: "STRING",
+            existence: false,
+            array: false
+          }
+        }
+      },
+      HAS_ACTIVITY: {
+        count: 401,
+        direction: "in",
+        labels: ["CarePlan"],
+        properties: {}
+      }
+    }
+  },
+  REASON_FOR: {
+    count: 171,
+    properties: {},
+    type: "relationship"
+  },
+  ADDRESSES: {
+    count: 126,
+    properties: {},
+    type: "relationship"
+  },
+  Patient: {
+    count: 107,
+    labels: [],
+    properties: {
+      id: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      multipleBirthBoolean: {
+        unique: false,
+        indexed: false,
+        type: "BOOLEAN",
+        existence: false
+      },
+      gender: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      birthDate: {
+        unique: false,
+        indexed: false,
+        type: "STRING",
+        existence: false
+      },
+      maritalStatus: {
+        unique: false,
+        indexed: false,
+        type: "LIST",
+        existence: false
+      }
+    },
+    type: "node",
+    relationships: {
+      SUBJECT: {
+        count: 358,
+        direction: "in",
+        labels: ["Condition", "Observation", "CarePlan", "Procedure", "DiagnosticReport"],
+        properties: {}
+      },
+      PATIENT: {
+        count: 789,
+        direction: "in",
+        labels: ["Immunization", "MedicationRequest", "AllergyIntolerance"],
+        properties: {}
+      },
+      HAS_ENCOUNTER: {
+        count: 0,
+        direction: "out",
+        labels: ["Encounter"],
+        properties: {}
+      }
+    }
+  },
+  HAS_CATEGORY: {
+    count: 185,
+    properties: {},
+    type: "relationship"
+  },
+  HAS_STAGE: {
+    count: 221,
+    properties: {},
+    type: "relationship"
+  }
+}
+```

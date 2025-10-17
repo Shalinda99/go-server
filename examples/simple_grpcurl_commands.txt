@@ -1,0 +1,15 @@
+# Create a patient using the simplified format
+grpcurl -plaintext -d @examples/simple_patient.json localhost:50051 fhir.v1.FHIRService/SimpleCreatePatient
+
+# Get a patient by ID using the simplified format
+grpcurl -plaintext -d '{"id": "001"}' localhost:50051 fhir.v1.FHIRService/SimpleGetPatient
+
+# Example response for SimpleGetPatient
+# {
+#   "patient": {
+#     "id": "001",
+#     "name": "John Doe",
+#     "gender": "male",
+#     "birthDate": "1985-06-15"
+#   }
+# }

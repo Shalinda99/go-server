@@ -1,0 +1,471 @@
+```md
+# Patient
+```aiignore
+// 1. MERGE (Match or Create) the central Patient node
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+ON CREATE SET
+    p.gender = "female",
+    p.maritalStatus = ["M"],
+    p.multipleBirthBoolean = false,
+    p.birthDate = "1959-08-09"
+
+// 2. MERGE relationships and their respective nodes
+// If the target node (e.g., Photo, Address) exists with the given identifier, it's used.
+// Otherwise, it's created along with its properties defined in ON CREATE SET.
+// The relationship is also MERGED (matched if exists, created if not).
+
+// Relationship: Patient has a PHOTO
+MERGE (p)-[:PHOTO]->(photo:Photo {id: "auto-gen-4"})
+ON CREATE SET
+    photo.contentType = "image/png",
+    photo.title = "Biometrics.Fingerprint"
+
+// Relationship: Patient has an ADDRESS
+MERGE (p)-[:ADDRESS]->(address:Address {id: "auto-gen-3"})
+ON CREATE SET
+    address.city = "Shrewsbury",
+    address.postalCode = "01545",
+    address.state = "MA"
+
+// Relationship: Patient has a TELECOM contact (with a 'use' property on the relationship)
+MERGE (p)-[:CALL {use: "home"}]->(telecom:Telecom {value: "493.648.2471 x26272"})
+
+// Relationship: Patient has an OFFICIAL HumanName
+MERGE (p)-[:NAMED {use: "official"}]->(name1:HumanName {id: "auto-gen-1"})
+ON CREATE SET
+    name1.family = "Willms133",
+    name1.given = ["Zachary691"],
+    name1.prefix = ["Mrs."]
+
+// Relationship: Patient has a MAIDEN HumanName
+MERGE (p)-[:NAMED {use: "maiden"}]->(name2:HumanName {id: "auto-gen-2"})
+ON CREATE SET
+    name2.family = "Hayes97",
+    name2.given = ["Zachary691"]
+
+// Relationship: Patient has an IDENTIFIER (Social Security Number)
+MERGE (p)-[:IDENTIFY {code: "SB"}]->(identifier1:Identifier {value: "999664433"})
+
+// Relationship: Patient has another IDENTIFIER (Driver's License)
+MERGE (p)-[:IDENTIFY {code: "DL"}]->(identifier2:Identifier {value: "S99957033"})
+
+// Relationship: Patient has an EXTENSION for Race (using a Coding node)
+MERGE (p)-[:EXTENSION {text: "race"}]->(coding1:Coding {code: "2106-3"})
+ON CREATE SET
+    coding1.display = "White"
+
+// Relationship: Patient has an EXTENSION for Ethnicity (using a Coding node)
+MERGE (p)-[:EXTENSION {text: "ethnicity"}]->(coding2:Coding {code: "2186-5"})
+ON CREATE SET
+    coding2.display = "Nonhispanic"
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN p, photo, address, telecom, name1, name2, identifier1, identifier2, coding1, coding2;
+```
+
+
+# Encounter
+```aiignore
+// 1. MERGE (Match or Create) the Patient node that this encounter refers to.
+// The ID is extracted from the 'patient.reference' field in the JSON.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+
+// 2. MERGE the central Encounter node and establish its relationship with the Patient.
+// The encounter's top-level properties are set on creation.
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+ON CREATE SET
+  e.status = "finished",
+  e.class_code = "outpatient",
+  e.period_start = "2012-01-30T21:01:00-05:00",
+  e.period_end = "2012-01-30T22:01:00-05:00"
+MERGE (p)-[:HAS_ENCOUNTER]->(e)
+
+// 3. MERGE the Coding node for the encounter's type and link it to the Encounter.
+// The 'text' from the JSON is used as a property on the relationship.
+MERGE (c:Coding {code: "185349003"})
+ON CREATE SET
+  c.system = "http://snomed.info/sct"
+MERGE (e)-[:HAS_TYPE {text: "Outpatient Encounter"}]->(c)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN p, e, c;
+```
+
+
+# Condition
+```aiignore
+// 1. MERGE (Match or Create) the existing nodes this condition refers to.
+// The Patient node is identified by 'subject.reference'.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+// The Encounter node is identified by 'context.reference'.
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+
+// 2. MERGE the central Condition node and establish its relationships.
+// The condition's properties are set on creation.
+MERGE (cond:Condition {id: "cdb2c237-7b08-466e-90e0-506aff5ce3a5"})
+ON CREATE SET
+  cond.clinicalStatus = "active",
+  cond.verificationStatus = "confirmed",
+  cond.onsetDateTime = "1995-12-17T11:01:22-05:00"
+// Link the Condition to the Patient and the Encounter.
+MERGE (cond)-[:SUBJECT]->(p)
+MERGE (cond)-[:CONTEXT]->(e)
+
+// 3. MERGE the Coding node for the condition's code and link it to the Condition.
+MERGE (c:Coding {code: "185086009"})
+ON CREATE SET
+  c.system = "http://snomed.info/sct",
+  c.display = "Chronic obstructive bronchitis (disorder)"
+MERGE (cond)-[:IS_CODED_AS]->(c)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN p, e, cond, c;
+```
+
+
+# Observation
+```aiignore
+// 1. MERGE (Match or Create) the existing nodes this observation refers to.
+// The Patient node is identified by 'subject.reference'.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+// The Encounter node is identified by 'encounter.reference'.
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+
+// 2. MERGE the central Observation node and establish its relationships.
+// The observation's properties, including the flattened valueQuantity, are set on creation.
+MERGE (obs:Observation {id: "2b76a26c-aa46-4e87-bda8-522a4aac533a"})
+ON CREATE SET
+  obs.status = "final",
+  obs.effectiveDateTime = "2012-01-30T21:01:00-05:00",
+  obs.valueQuantity_value = 102.02291843507274,
+  obs.valueQuantity_unit = "kg",
+  obs.valueQuantity_code = "kg"
+// Link the Observation to the Patient and the Encounter.
+MERGE (obs)-[:SUBJECT]->(p)
+MERGE (obs)-[:ENCOUNTER]->(e)
+
+// 3. MERGE the Coding node for the observation's code and link it to the Observation.
+MERGE (c:Coding {code: "29463-7"})
+ON CREATE SET
+  c.system = "http://loinc.org",
+  c.display = "Body Weight"
+MERGE (obs)-[:IS_CODED_AS]->(c)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN p, e, obs, c;
+```
+```aiignore
+// 1. MERGE (Match or Create) the existing Patient and Encounter nodes.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+
+// 2. MERGE the main "Blood Pressure" Observation node.
+MERGE (mainObs:Observation {id: "bcce7ea1-9338-401c-b7ff-980780a3b06e"})
+ON CREATE SET
+  mainObs.status = "final",
+  mainObs.effectiveDateTime = "2012-01-30T21:01:00-05:00"
+// Link the main Observation to the Patient and Encounter.
+MERGE (mainObs)-[:SUBJECT]->(p)
+MERGE (mainObs)-[:ENCOUNTER]->(e)
+
+// 3. MERGE the Coding for the main Observation.
+MERGE (mainCoding:Coding {code: "55284-4"})
+ON CREATE SET
+  mainCoding.system = "http://loinc.org",
+  mainCoding.display = "Blood Pressure"
+MERGE (mainObs)-[:IS_CODED_AS]->(mainCoding)
+
+// 4. MERGE the "Systolic" component Observation node.
+// A unique ID is derived from the main observation's ID to ensure it can be merged reliably.
+MERGE (systolicObs:Observation {id: "bcce7ea1-9338-401c-b7ff-980780a3b06e-systolic"})
+ON CREATE SET
+  systolicObs.valueQuantity_value = 139,
+  systolicObs.valueQuantity_unit = "mmHg",
+  systolicObs.valueQuantity_code = "mmHg"
+MERGE (mainObs)-[:HAS_COMPONENT]->(systolicObs)
+
+// 5. MERGE the Coding for the "Systolic" component.
+MERGE (systolicCoding:Coding {code: "8480-6"})
+ON CREATE SET
+  systolicCoding.system = "http://loinc.org",
+  systolicCoding.display = "Systolic Blood Pressure"
+MERGE (systolicObs)-[:IS_CODED_AS]->(systolicCoding)
+
+// 6. MERGE the "Diastolic" component Observation node.
+MERGE (diastolicObs:Observation {id: "bcce7ea1-9338-401c-b7ff-980780a3b06e-diastolic"})
+ON CREATE SET
+  diastolicObs.valueQuantity_value = 87,
+  diastolicObs.valueQuantity_unit = "mmHg",
+  diastolicObs.valueQuantity_code = "mmHg"
+MERGE (mainObs)-[:HAS_COMPONENT]->(diastolicObs)
+
+// 7. MERGE the Coding for the "Diastolic" component.
+MERGE (diastolicCoding:Coding {code: "8462-4"})
+ON CREATE SET
+  diastolicCoding.system = "http://loinc.org",
+  diastolicCoding.display = "Diastolic Blood Pressure"
+MERGE (diastolicObs)-[:IS_CODED_AS]->(diastolicCoding)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN p, e, mainObs, systolicObs, diastolicObs, mainCoding, systolicCoding, diastolicCoding;
+
+```
+
+
+# DiagnosisReport
+```aiignore
+// 1. MERGE (Match or Create) the existing Patient and Encounter nodes.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+
+// 2. MERGE the central DiagnosticReport node and set its properties.
+MERGE (dr:DiagnosticReport {id: "2e7f5d36-0233-42d2-baae-2502d5c7850c"})
+ON CREATE SET
+  dr.status = "final",
+  dr.effectiveDateTime = "2012-01-30T21:01:00-05:00",
+  dr.issued = "2012-01-30T21:01:00-05:00"
+// Link the DiagnosticReport to the Patient and Encounter.
+MERGE (dr)-[:SUBJECT]->(p)
+MERGE (dr)-[:ENCOUNTER]->(e)
+
+// 3. MERGE the Coding for the DiagnosticReport.
+MERGE (c:Coding {code: "57698-3"})
+ON CREATE SET
+  c.system = "http://loinc.org",
+  c.display = "Lipid Panel"
+MERGE (dr)-[:IS_CODED_AS]->(c)
+
+// performer should like this
+MERGE (pf:Performer {display: "Hospital Lab"})
+MERGE (dr)-[:PERFORMED_BY]->(pf)
+
+// 4. MATCH the existing Observation nodes and link them as results.
+// This part assumes the Observation nodes have already been created.
+WITH dr
+MERGE (obs1:Observation {id: "fd4950ff-27ac-4976-9831-6bc8e78a71f4"}) // Total Cholesterol
+MERGE (dr)-[:HAS_RESULT]->(obs1)
+
+WITH dr
+MERGE (obs2:Observation {id: "2f6b1da3-1482-49bc-bcc2-468e59457cbc"}) // Triglycerides
+MERGE (dr)-[:HAS_RESULT]->(obs2)
+
+WITH dr
+MERGE (obs3:Observation {id: "df8e3dfd-d1cd-4302-bb40-a9a54d548ffc"}) // Low Density Lipoprotein Cholesterol
+MERGE (dr)-[:HAS_RESULT]->(obs3)
+
+WITH dr
+MERGE (obs4:Observation {id: "2cd1d853-511d-4930-b5c9-7e4759740851"}) // High Density Lipoprotein Cholesterol
+MERGE (dr)-[:HAS_RESULT]->(obs4)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN dr;
+```
+
+
+# Procedure
+```aiignore
+// 1. MERGE (Match or Create) the existing Patient and Encounter nodes.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+
+// 2. MATCH the existing Condition node that is the reason for this procedure.
+MERGE (reason:Condition {id: "cdb2c237-7b08-466e-90e0-506aff5ce3a5"})
+
+// Pass the matched nodes to the next step
+WITH p, e, reason
+
+// 3. CREATE the central Procedure node.
+// NOTE: The source JSON for this Procedure is missing a unique 'id'.
+// Therefore, CREATE is used instead of MERGE. Running this script multiple times will create duplicate Procedure nodes.
+CREATE (proc:Procedure {
+  status: "completed",
+  performedDateTime: "2012-01-30T21:01:00-05:00"
+})
+
+// Link the new Procedure to the existing nodes.
+MERGE (proc)-[:SUBJECT]->(p)
+MERGE (proc)-[:ENCOUNTER]->(e)
+MERGE (proc)-[:REASON_FOR]->(reason)
+
+// 4. MERGE the Coding for the Procedure.
+MERGE (c:Coding {code: "127783003"})
+ON CREATE SET
+  c.system = "http://snomed.info/sct",
+  c.display = "Spirometry (procedure)"
+// The 'text' field is added as a property on the relationship
+MERGE (proc)-[:IS_CODED_AS {text: "Spirometry (procedure)"}]->(c)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN p, e, reason, proc, c;
+```
+
+
+# Immunization
+```aiignore
+// 1. MERGE (Match or Create) the existing Patient and Encounter nodes.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+
+// Pass the matched nodes to the next step
+WITH p, e
+
+// 2. CREATE the central Immunization node.
+// NOTE: The source JSON for this Immunization is missing a unique 'id'.
+// Therefore, CREATE is used instead of MERGE. Running this script multiple times will create duplicate Immunization nodes.
+CREATE (imm:Immunization {
+  status: "completed",
+  date: "2012-01-30T21:01:00-05:00",
+  wasNotGiven: false,
+  primarySource: true
+})
+
+// Link the new Immunization to the existing nodes.
+MERGE (imm)-[:PATIENT]->(p)
+MERGE (imm)-[:ENCOUNTER]->(e)
+
+// 3. MERGE the Coding node for the vaccineCode.
+MERGE (vc:Coding {code: "140"})
+ON CREATE SET
+  vc.system = "http://hl7.org/fhir/sid/cvx",
+  vc.display = "Influenza, seasonal, injectable, preservative free"
+MERGE (imm)-[:HAS_VACCINE_CODE]->(vc)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN p, e, imm, vc;
+```
+
+
+# CarePlan
+```aiignore
+// 1. MERGE or MATCH the existing nodes this CarePlan refers to.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+// MERGE the Condition node referenced in 'addresses'.
+MERGE (cond:Condition {id: "cdb2c237-7b08-466e-90e0-506aff5ce3a5"})
+
+// Pass the matched nodes to the next step
+WITH p, e, cond
+
+// 2. CREATE the central CarePlan node.
+// NOTE: The source JSON for this CarePlan is missing a unique 'id'.
+// Therefore, CREATE is used instead of MERGE. Running this script multiple times will create duplicate CarePlan nodes.
+CREATE (cp:CarePlan {
+  status: "active",
+  period_start: "1995-12-17"
+})
+
+// Link the new CarePlan to the existing nodes.
+MERGE (cp)-[:SUBJECT]->(p)
+MERGE (cp)-[:CONTEXT]->(e)
+MERGE (cp)-[:ADDRESSES]->(cond)
+
+// 3. MERGE the Coding node for the CarePlan's category.
+MERGE (catCoding:Coding {code: "412776001"})
+ON CREATE SET
+  catCoding.system = "http://snomed.info/sct",
+  catCoding.display = "Chronic obstructive pulmonary disease clinical management plan"
+MERGE (cp)-[:HAS_CATEGORY]->(catCoding)
+
+// 4. Create nodes for each activity in the CarePlan.
+// Create the "Exercise therapy" activity
+WITH cp
+CREATE (act1:Activity {status: "in-progress"})
+MERGE (cp)-[:HAS_ACTIVITY]->(act1)
+MERGE (act1Coding:Coding {code: "229065009"})
+ON CREATE SET
+  act1Coding.system = "http://snomed.info/sct",
+  act1Coding.display = "Exercise therapy"
+MERGE (act1)-[:IS_CODED_AS]->(act1Coding)
+
+// Create the "Pulmonary rehabilitation" activity
+WITH cp
+CREATE (act2:Activity {status: "in-progress"})
+MERGE (cp)-[:HAS_ACTIVITY]->(act2)
+MERGE (act2Coding:Coding {code: "15081005"})
+ON CREATE SET
+  act2Coding.system = "http://snomed.info/sct",
+  act2Coding.display = "Pulmonary rehabilitation (regime/therapy)"
+MERGE (act2)-[:IS_CODED_AS]->(act2Coding)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN cp;
+
+```
+
+
+# MedicationRequest
+```aiignore
+// 1. MERGE or MATCH the existing nodes this MedicationRequest refers to.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+MERGE (e:Encounter {id: "87a995d0-67b2-48b2-a489-0450ba43754d"})
+// MERGE the Condition node referenced in 'reasonReference'.
+MERGE (cond:Condition {id: "cdb2c237-7b08-466e-90e0-506aff5ce3a5"})
+
+// Pass the matched nodes to the next step
+WITH p, e, cond
+
+// 2. CREATE the central MedicationRequest node.
+// NOTE: The source JSON for this MedicationRequest is missing a unique 'id'.
+// Therefore, CREATE is used instead of MERGE. Running this script multiple times will create duplicate nodes.
+CREATE (mr:MedicationRequest {
+  status: "active",
+  dateWritten: "1997-11-23"
+})
+
+// Link the new MedicationRequest to the existing nodes.
+MERGE (mr)-[:PATIENT]->(p)
+MERGE (mr)-[:CONTEXT]->(e)
+MERGE (mr)-[:REASON_FOR]->(cond)
+
+// 3. MERGE the Coding node for the MedicationRequest's stage.
+MERGE (stageCoding:Coding {code: "original-order"})
+ON CREATE SET
+  stageCoding.system = "http://hl7.org/fhir/request-stage"
+MERGE (mr)-[:HAS_STAGE]->(stageCoding)
+
+// 4. MERGE the Coding node for the medication itself.
+MERGE (medCoding:Coding {code: "896188"})
+ON CREATE SET
+  medCoding.system = "http://www.nlm.nih.gov/research/umls/rxnorm",
+  medCoding.display = "Fluticasone propionate 0.25 MG/ACTUAT / salmeterol 0.05 MG/ACTUAT [Advair]"
+MERGE (mr)-[:REQUESTS_MEDICATION]->(medCoding)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN mr;
+
+```
+
+
+# AllergiesIntolerance
+```aiignore
+// 1. MERGE the existing Patient node this AllergyIntolerance refers to.
+MERGE (p:Patient {id: "cb13a48a-0dea-40c9-8eeb-8e275e101e5d"})
+
+// Pass the matched node to the next step
+WITH p
+
+// 2. CREATE the central AllergyIntolerance node.
+// NOTE: The source JSON for this AllergyIntolerance is missing a unique 'id'.
+// Therefore, CREATE is used instead of MERGE. Running this script multiple times will create duplicate nodes.
+CREATE (ai:AllergyIntolerance {
+  clinicalStatus: "active",
+  type: "allergy",
+  category: ["food"],
+  criticality: "high",
+  assertedDate: "1957-05-26T13:00:46-04:00"
+})
+
+// Link the new AllergyIntolerance to the existing Patient node.
+MERGE (ai)-[:PATIENT]->(p)
+
+// 3. MERGE the Coding node for the allergy code.
+MERGE (c:Coding {code: "300913006"})
+ON CREATE SET
+  c.system = "http://snomed.info/sct",
+  c.display = "Shellfish allergy"
+MERGE (ai)-[:IS_CODED_AS]->(c)
+
+// Optional: RETURN the created/matched nodes for confirmation
+RETURN p, ai, c;
+```
+```

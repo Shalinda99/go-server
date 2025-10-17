@@ -1,0 +1,21 @@
+# GO SERVER Configuration
+
+# goserver Configuration
+neo4j:
+  uri: "bolt://localhost:27687"
+  username: "neo4j"
+  password: "112345678"
+  database: "neo4j"
+
+# Server Configuration
+server:
+  grpc:
+    port: 50051
+  rest:
+    enabled: false
+    port: 8080
+
+# Logging Configuration
+log:
+  level: "info"  # debug, info, warn, error
+  format: "json" # json, console
